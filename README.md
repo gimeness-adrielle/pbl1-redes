@@ -7,9 +7,6 @@ O projeto simula uma plataforma de caronas na qual motoristas podem cadastrar vi
 com rotas entre cidades e passageiros podem pesquisar itinerários, realizando reservas 
 de forma concorrente e atomicamente segura.
 
-> AVISO: As chaves em `besu/node*/data/key` e o `genesis.json` são de **demonstração** e estão versionados de 
-> propósito para que a rede suba com um único comando, sem excesso configuração prévia. **Não proteja nada de valor com elas.**
-
 ## Como rodar a aplicação
 
 ### Pré-requisitos
