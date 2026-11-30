@@ -39,3 +39,8 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### Blockchain ###
+besu/node*/data/
+besu/genesis.json
+blockchain/lib/

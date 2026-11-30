@@ -7,7 +7,41 @@ O projeto simula uma plataforma de caronas na qual motoristas podem cadastrar vi
 com rotas entre cidades e passageiros podem pesquisar itinerários, realizando reservas 
 de forma concorrente e atomicamente segura.
 
+> AVISO: As chaves em `besu/node*/data/key` e o `genesis.json` são de **demonstração** e estão versionados de 
+> propósito para que a rede suba com um único comando, sem excesso configuração prévia. **Não proteja nada de valor com elas.**
+
 ## Como rodar a aplicação
+
+### Pré-requisitos
+- Docker e Docker Compose
+
+### Configurar rede blockchain (Hyperledger Besu, consenso QBFT)
+
+A rede tem 3 nós validadores, um por empresa. As chaves dos nós **não estão
+versionadas**: são geradas localmente a partir do modelo `besu/qbftConfigFile.json`.
+
+1. Gere as chaves e o `genesis.json`
+
+```bash
+./scripts/setup-besu.sh
+```
+O script cria o `besu/genesis.json`, uma chave por nó em `besu/nodeN/data/key`
+e imprime a linha `BESU_BOOTNODE=...`. Copie essa linha para o seu `.env`
+(use `.env.example` como modelo). 
+
+2. Suba os nós
+
+```bash
+docker compose -f compose-besu.yaml up -d
+```
+
+### 3. Verificar
+```bash
+curl -s -X POST http://localhost:8545 -H 'Content-Type: application/json' \
+  --data '{"jsonrpc":"2.0","method":"net_peerCount","params":[],"id":1}'
+```
+Deve responder `0x2` (cada nó vê os outros dois). Use `eth_blockNumber`
+para conferir que blocos estão sendo produzidos.
 
 ### Configurar o .env da aplicação:
 
@@ -70,6 +104,18 @@ docker compose -f compose-test.yaml run --rm test-runner mvn test -Dtest=Transac
 
 ```
 docker compose -f compose-test.yaml run --rm test-runner mvn test -Dtest=TransactionE2ETest#shouldRespectPrecedence_whenServersCompeteForLastSeat -Dsurefire.useFile=false
+```
+
+### Alterando os contratos da blockchain
+
+Caso seja necessário alterar os contratos da blockchain, é necessário instalar o Open Zeppelin.
+
+#### 1.  Instalar OpenZeppelin
+
+A aplicação utiliza a biblioteca OpenZeppelin como base para criar criptomoedas fungíveis (ERC-20). Instale a partir do comando:
+
+```
+git clone --depth 1 --branch v5.0.2 https://github.com/OpenZeppelin/openzeppelin-contracts.git blockchain/lib/openzeppelin
 ```
 
 ## Protocolo de comunicação

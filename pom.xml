@@ -82,6 +82,18 @@
             <version>3.27.7</version>
             <scope>test</scope>
         </dependency>
+
+        <dependency>
+            <groupId>org.web3j</groupId>
+            <artifactId>core</artifactId>
+            <version>5.0.3</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.web3j</groupId>
+            <artifactId>codegen</artifactId>
+            <version>5.0.3</version>
+        </dependency>
     </dependencies>
 
 </project>

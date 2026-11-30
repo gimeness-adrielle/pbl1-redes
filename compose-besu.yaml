@@ -1,0 +1,94 @@
+services:
+  node1:
+    image: hyperledger/besu:latest
+    container_name: besu-node1
+    env_file:
+      - .env
+    command:
+      - --data-path=/besu/node1/data
+      - --genesis-file=/besu/genesis.json
+      - --p2p-host=172.25.0.11
+      - --p2p-port=30303
+      - --rpc-http-enabled
+      - --rpc-http-api=ETH,NET,QBFT
+      - --host-allowlist=*
+      - --rpc-http-cors-origins=all
+      - --profile=ENTERPRISE
+      - --rpc-http-port=8545
+      - --min-gas-price=0
+    ports:
+      - "8545:8545"
+      - "30303:30303/tcp"
+      - "30303:30303/udp"
+    volumes:
+      - ./besu:/besu
+    networks:
+      besu_net:
+        ipv4_address: 172.25.0.11
+
+  node2:
+    image: hyperledger/besu:latest
+    container_name: besu-node2
+    depends_on:
+      - node1
+    env_file:
+      - .env
+    command:
+      - --data-path=/besu/node2/data
+      - --genesis-file=/besu/genesis.json
+      - --p2p-host=172.25.0.12
+      - --p2p-port=30304
+      - --rpc-http-enabled
+      - --rpc-http-api=ETH,NET,QBFT
+      - --host-allowlist=*
+      - --rpc-http-cors-origins=all
+      - --profile=ENTERPRISE
+      - --rpc-http-port=8546
+      - --min-gas-price=0
+      - --bootnodes=${BESU_BOOTNODE}
+    ports:
+      - "8546:8546"
+      - "30304:30304/tcp"
+      - "30304:30304/udp"
+    volumes:
+      - ./besu:/besu
+    networks:
+      besu_net:
+        ipv4_address: 172.25.0.12
+
+  node3:
+    image: hyperledger/besu:latest
+    container_name: besu-node3
+    depends_on:
+      - node1
+    env_file:
+      - .env
+    command:
+      - --data-path=/besu/node3/data
+      - --genesis-file=/besu/genesis.json
+      - --p2p-host=172.25.0.13
+      - --p2p-port=30305
+      - --rpc-http-enabled
+      - --rpc-http-api=ETH,NET,QBFT
+      - --host-allowlist=*
+      - --rpc-http-cors-origins=all
+      - --profile=ENTERPRISE
+      - --rpc-http-port=8547
+      - --min-gas-price=0
+      - --bootnodes=${BESU_BOOTNODE}
+    ports:
+      - "8547:8547"
+      - "30305:30305/tcp"
+      - "30305:30305/udp"
+    volumes:
+      - ./besu:/besu
+    networks:
+      besu_net:
+        ipv4_address: 172.25.0.13
+
+networks:
+  besu_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.25.0.0/16
