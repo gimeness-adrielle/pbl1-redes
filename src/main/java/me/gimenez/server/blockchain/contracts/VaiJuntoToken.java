@@ -56,7 +56,7 @@ public class VaiJuntoToken extends Contract {
 
     public static final String FUNC_DECIMALS = "decimals";
 
-    public static final String FUNC_EMITIR = "emitir";
+    public static final String FUNC_EMITIR = "sendCredits";
 
     public static final String FUNC_EMPRESAS = "empresas";
 

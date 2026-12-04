@@ -7,6 +7,7 @@ import me.gimenez.domain.dto.RideDTO;
 import me.gimenez.domain.dto.SegmentDTO;
 import me.gimenez.domain.dto.Response;
 
+import java.math.BigInteger;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -39,5 +40,10 @@ public class DriverClient {
     public String deleteRide(UUID rideId){
         Response response = client.sendRequest("DELETE_RIDE", rideId);
         return response.message();
+    }
+
+    public BigInteger getBalance(){
+        Response response = client.sendRequest("GET_BALANCE", null);
+        return mapper.convertValue(response.data(), new TypeReference<>() {});
     }
 }

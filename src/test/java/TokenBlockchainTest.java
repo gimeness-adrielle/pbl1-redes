@@ -90,7 +90,7 @@ class VaiJuntoTokenBlockchainTest {
 
     @Test @Order(2)
     void shouldSendCredits_whenTheRequestIsFromACompany() throws Exception {
-        // A empresa1 consegue emitir uma quantia de tokens na conta de um usuário.
+        // A empresa1 consegue sendCredits uma quantia de tokens na conta de um usuário.
         token.emitir(ana.getAddress(), BigInteger.valueOf(10_000)).send(); // 100,00
         assertEquals(BigInteger.valueOf(10_000), balance(ana)); // Saldo atualizado corretamente
     }
@@ -105,7 +105,7 @@ class VaiJuntoTokenBlockchainTest {
 
     @Test @Order(4)
     void shouldNotSendCredits_whenTheRequestIsFromAUser() throws Exception {
-        // Bruno assina transação pra emitir tokens para sua própria carteira mas o contrato não permite.
+        // Bruno assina transação pra sendCredits tokens para sua própria carteira mas o contrato não permite.
         assertThrows(Exception.class, () ->
                 as(bruno).emitir(bruno.getAddress(), BigInteger.valueOf(1_000_000)).send());
         assertEquals(BigInteger.valueOf(2_500), balance(bruno)); // Saldo não mudou.

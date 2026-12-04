@@ -1,13 +1,15 @@
 [ {
-  "id" : "fce3ab34-5ce2-482d-b9b5-2b09598d30fc",
-  "email" : "motorista1@gmail.com",
-  "name" : "motorista1",
-  "password" : "12345678",
-  "userType" : "DRIVER"
-}, {
-  "id" : "e412a518-ab22-42a1-a1c9-b0f86dd91548",
+  "id" : "5e9383a8-065c-4cc9-bffd-f5cdff542e2b",
   "email" : "passageiro1@gmail.com",
   "name" : "passageiro1",
   "password" : "12345678",
-  "userType" : "PASSENGER"
+  "userType" : "PASSENGER",
+  "walletAddress" : "0xd55bd0a3dded6877d79333652195df3906f490f6"
+}, {
+  "id" : "d956bdd8-b63d-4b8d-9de3-dfb4d678e403",
+  "email" : "passageiro2@gmail.com",
+  "name" : "passageiro2",
+  "password" : "12345678",
+  "userType" : "PASSENGER",
+  "walletAddress" : "0x4ed622e52ddd8af62ac9e46c4b4b49950af3a1c6"
 } ]

@@ -3,8 +3,10 @@ package me.gimenez.server.socket;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import me.gimenez.domain.dto.Request;
 import me.gimenez.domain.dto.Response;
+import me.gimenez.server.blockchain.BlockchainService;
 import me.gimenez.server.exceptions.CommunicationErrorException;
 import me.gimenez.server.exceptions.InvalidUserException;
 import me.gimenez.domain.models.User;
@@ -16,8 +18,10 @@ import me.gimenez.server.rides.RideService;
 import me.gimenez.server.auth.AuthService;
 
 import java.io.*;
+import java.math.BigInteger;
 import java.net.Socket;
 
+@Slf4j
 @RequiredArgsConstructor
 public class ClientHandler implements Runnable {
     private final Socket clientSocket;
@@ -27,6 +31,7 @@ public class ClientHandler implements Runnable {
     private final AuthService authService;
     private final RideService rideService;
     private final ReservationService reservationService;
+    private final BlockchainService blockchainService;
 
     private DriverHandler driverHandler;
     private PassengerHandler passengerHandler;
@@ -42,16 +47,23 @@ public class ClientHandler implements Runnable {
             String json;
 
             while ((json = in.readLine()) != null) {
-                Request request = mapper.readValue(json, Request.class);
-
-                handleRequest(request);
+                try{
+                    Request request = mapper.readValue(json, Request.class);
+                    handleRequest(request);
+                } catch (RuntimeException e){
+                    log.error("Falha ao processar requisição do cliente", e);
+                    sendResponse(Response.error("Não foi possível concluir a operação. Tente novamente."));
+                }
             }
 
-            clientSocket.close();
-
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            log.warn("Conexão com o cliente encerrada: {}", e.getMessage());
         } finally{
+            try {
+                clientSocket.close();
+            } catch (IOException e) {
+                log.warn("Erro ao fechar conexão com o cliente: {}", e.getMessage());
+            }
             System.out.println("Client disconnected.");
         }
     }
@@ -65,7 +77,7 @@ public class ClientHandler implements Runnable {
         }
     }
 
-    void handleRequest(Request request){
+    private void handleRequest(Request request){
         switch (request.type()){
             case "LOGIN":
                 handleLogin(request);
@@ -75,12 +87,16 @@ public class ClientHandler implements Runnable {
                 handleRegister(request);
                 break;
 
+            case "GET_BALANCE":
+                handleGetBalance();
+                break;
+
             default:
                 handleAuthenticatedRequest(request);
         }
     }
 
-    void handleLogin (Request request) {
+    private void handleLogin (Request request) {
         LoginRequest loginRequest = mapper.convertValue(request.data(), LoginRequest.class);
 
         try {
@@ -99,15 +115,15 @@ public class ClientHandler implements Runnable {
         sendResponse(Response.ok("Login realizado com sucesso!", currentUser.userType()));
     }
 
-    void handleRegister (Request request)  {
+    private void handleRegister (Request request)  {
         RegisterRequest registerRequest = mapper.convertValue(request.data(), RegisterRequest.class);
         authService.register(registerRequest);
         sendResponse(new Response("CREATED", "Nova conta registrada com sucesso.", null));
     }
 
-    void handleAuthenticatedRequest(Request request) {
+    private void handleAuthenticatedRequest(Request request) {
         if (currentUser == null) {
-            sendResponse(new Response("ERROR", "Usuário não autenticado.", null));
+            sendResponse(Response.error("Usuário não autenticado."));
             return;
         }
 
@@ -119,5 +135,13 @@ public class ClientHandler implements Runnable {
         passengerHandler.handle(request);
     }
 
-}
+    private void handleGetBalance(){
+        BigInteger balance = blockchainService.balanceOf(currentUser.walletAddress());
+        if (balance == null){
+            sendResponse(Response.error("Não foi possível consultar o saldo."));
+            return;
+        }
+        sendResponse(Response.ok("Consulta de saldo realizada com sucesso.", balance));
+    }
 
+}

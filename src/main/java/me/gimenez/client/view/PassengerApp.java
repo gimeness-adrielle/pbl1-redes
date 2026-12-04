@@ -6,6 +6,7 @@ import me.gimenez.domain.models.Reservation;
 import me.gimenez.domain.models.Segment;
 import me.gimenez.domain.dto.Response;
 
+import java.math.BigInteger;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Scanner;
@@ -29,6 +30,7 @@ public class PassengerApp {
             System.out.println("1- Buscar itinerários");
             System.out.println("2- Consultar minhas reservas");
             System.out.println("3- Cancelar reservas");
+            System.out.println("4- Consultar saldo");
             System.out.println("q- Sair");
 
             String choice = sc.nextLine();
@@ -37,6 +39,7 @@ public class PassengerApp {
                 case "1": showSearchItinerary(); break;
                 case "2": showListReservations(); break;
                 case "3": showDeleteReservation(); break;
+                case "4": showBalance(); break;
                 case "Q":
                 case "q": return;
                 default:
@@ -130,6 +133,14 @@ public class PassengerApp {
         }
 
         System.out.println("Preço total: R$ " + totalPrice);
+    }
+
+    private void showBalance(){
+        BigInteger balance = passengerClient.getBalance();
+        if (balance == null){
+            System.out.println("Não foi possível consultar seu saldo.");
+        }
+        System.out.println("Saldo: " + balance);
     }
 
 }

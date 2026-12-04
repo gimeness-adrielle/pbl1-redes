@@ -44,3 +44,5 @@ build/
 besu/node*/data/
 besu/genesis.json
 blockchain/lib/
+data/*/wallets/
+data/wallets

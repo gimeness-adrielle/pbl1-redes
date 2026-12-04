@@ -9,6 +9,7 @@ import me.gimenez.domain.dto.Response;
 import me.gimenez.domain.models.Reservation;
 import me.gimenez.domain.models.Segment;
 
+import java.math.BigInteger;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -39,5 +40,10 @@ public class PassengerClient {
 
     public Response deleteReservation (UUID reservationId){
             return client.sendRequest("DELETE_RESERVATION", reservationId);
+    }
+
+    public BigInteger getBalance(){
+        Response response = client.sendRequest("GET_BALANCE", null);
+        return mapper.convertValue(response.data(), new TypeReference<>() {});
     }
 }

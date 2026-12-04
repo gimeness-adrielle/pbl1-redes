@@ -24,6 +24,7 @@ public class Client implements AutoCloseable{
         this.mapper = mapper;
         this.serverIp = System.getenv().getOrDefault("SERVER_IP", "localhost");
         this.serverPort = Integer.parseInt(System.getenv().getOrDefault("SOCKET_PORT", "7071"));
+        System.out.println("IP/Port: " + serverIp + ":" + serverPort);
     }
 
     public void connect(){
@@ -34,6 +35,7 @@ public class Client implements AutoCloseable{
         } catch (UnknownHostException e){
             throw new ServerUnavailableException("Não foi possível conectar ao servidor. Verifique se o servidor está disponível.");
         } catch (IOException e){
+            System.out.println(e.getMessage());
             throw new CommunicationErrorException("Falha ao abrir canais de comunicação com o servidor.");
         }
     }

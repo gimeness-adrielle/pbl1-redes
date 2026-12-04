@@ -5,7 +5,7 @@ import "../../../blockchain/lib/openzeppelin/contracts/token/ERC20/ERC20.sol";
 
 contract VaiJuntoToken is ERC20 {
 
-    // Endereços das empresas autorizadas a emitir créditos
+    // Endereços das empresas autorizadas a sendCredits créditos
     mapping(address => bool) public empresas;
 
     event CreditoEmitido(address indexed empresa, address indexed para, uint256 valor);

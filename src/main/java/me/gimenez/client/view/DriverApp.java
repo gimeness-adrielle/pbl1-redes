@@ -5,6 +5,7 @@ import me.gimenez.client.DriverClient;
 import me.gimenez.domain.dto.RideDTO;
 import me.gimenez.domain.dto.SegmentDTO;
 
+import java.math.BigInteger;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,6 +27,7 @@ public class DriverApp {
             System.out.println("1- Cadastrar carona");
             System.out.println("2- Listar caronas cadastradas");
             System.out.println("3- Cancelar uma carona");
+            System.out.println("4- Consultar saldo");
             System.out.println("q- Sair");
 
             String choice = sc.nextLine();
@@ -34,6 +36,7 @@ public class DriverApp {
                 case "1": showPublishRide(); break;
                 case "2": showDriverRides(); break;
                 case "3": showDeleteRide(); break;
+                case "4": showBalance(); break;
                 case "Q":
                 case "q": return;
                 default:
@@ -144,6 +147,13 @@ public class DriverApp {
         String response = driverClient.deleteRide(ride.id());
 
         System.out.println(response);
+    }
 
+    private void showBalance(){
+        BigInteger balance = driverClient.getBalance();
+        if (balance == null){
+            System.out.println("Não foi possível consultar seu saldo.");
+        }
+        System.out.println("Saldo: " + balance);
     }
 }

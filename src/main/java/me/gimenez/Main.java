@@ -33,7 +33,9 @@ public class Main {
 
     private static void initClient(){
         try {
+            System.out.println("Starting Client");
             ClientApp clientApp = new ClientApp();
+            System.out.println("Client Created");
             clientApp.init();
         } catch (ServerUnavailableException e) {
             System.out.println("\n[ERRO] Não foi possível conectar ao servidor.");

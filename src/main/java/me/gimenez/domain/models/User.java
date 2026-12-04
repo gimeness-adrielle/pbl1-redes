@@ -23,5 +23,7 @@ public record User(@Setter(AccessLevel.NONE)
                    String password,
 
                    @Setter(AccessLevel.NONE)
-                   UserType userType) {
+                   UserType userType,
+                   
+                   String walletAddress) {
 }

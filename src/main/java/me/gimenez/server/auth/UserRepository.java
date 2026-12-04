@@ -39,7 +39,7 @@ public class UserRepository {
         }
     }
 
-    public void save(User user) throws IOException {
+    public synchronized void save(User user) throws IOException {
         users.put(user.id(), user);
         mapper.writerWithDefaultPrettyPrinter().writeValue(path.toFile(), users.values());
     }
