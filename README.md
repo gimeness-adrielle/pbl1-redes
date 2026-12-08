@@ -1,7 +1,7 @@
 # GoTogether
 
 Projeto acadêmico desenvolvido para o PBL da disciplina de Redes de Computadores, explorando assuntos
-como sockets TCP/IP, APIs REST, arquitetura cliente-servidor e arquitetura peer-to-peer.
+como sockets TCP/IP, APIs REST, arquitetura cliente-servidor, arquitetura peer-to-peer e blockchain.
 
 O projeto simula uma plataforma de caronas na qual motoristas podem cadastrar viagens
 com rotas entre cidades e passageiros podem pesquisar itinerários, realizando reservas 
@@ -31,14 +31,6 @@ e imprime a linha `BESU_BOOTNODE=...`. Copie essa linha para o seu `.env`
 ```bash
 docker compose -f compose-besu.yaml up -d
 ```
-
-### 3. Verificar
-```bash
-curl -s -X POST http://localhost:8545 -H 'Content-Type: application/json' \
-  --data '{"jsonrpc":"2.0","method":"net_peerCount","params":[],"id":1}'
-```
-Deve responder `0x2` (cada nó vê os outros dois). Use `eth_blockNumber`
-para conferir que blocos estão sendo produzidos.
 
 ### Configurar o .env da aplicação:
 
@@ -83,37 +75,22 @@ docker compose -f compose-test.yaml up --build -d
 
 Depois, rode os testes um por um:
 
-```
-docker compose -f compose-test.yaml run --rm test-runner mvn test -Dtest=TransactionE2ETest#shouldSuccessfullyBook_whenReservationIsValid -Dsurefire.useFile=false
+
+
+## Alterando os contratos
+
+> Os wrappers Java (`src/main/java/server/blockchain/contracts`) já estão versionados. Quem só executa o sistema não precisa fazer nada disso.
+
+Se você alterar um contrato em `src/main/solidity/`, regenere os wrappers
+(requer Docker):
+
+```bash
+./scripts/generate-wrappers.sh              # todos os contratos
+./scripts/generate-wrappers.sh Payment      # apenas um
 ```
 
-```
-docker compose -f compose-test.yaml run --rm test-runner mvn test -Dtest=TransactionE2ETest#shouldRejectReservation_whenNoSeatsAvailable -Dsurefire.useFile=false
-```
-
-```
-docker compose -f compose-test.yaml run --rm test-runner mvn test -Dtest=TransactionE2ETest#shouldBookCorrectlyUnderDistributedLoad -Dsurefire.useFile=false
-```
-
-```
-docker compose -f compose-test.yaml run --rm test-runner mvn test -Dtest=TransactionE2ETest#shouldRejectReservation_whenParticipantIsUnavailable -Dsurefire.useFile=false
-```
-
-```
-docker compose -f compose-test.yaml run --rm test-runner mvn test -Dtest=TransactionE2ETest#shouldRespectPrecedence_whenServersCompeteForLastSeat -Dsurefire.useFile=false
-```
-
-### Alterando os contratos da blockchain
-
-Caso seja necessário alterar os contratos da blockchain, é necessário instalar o Open Zeppelin.
-
-#### 1.  Instalar OpenZeppelin
-
-A aplicação utiliza a biblioteca OpenZeppelin como base para criar criptomoedas fungíveis (ERC-20). Instale a partir do comando:
-
-```
-git clone --depth 1 --branch v5.0.2 https://github.com/OpenZeppelin/openzeppelin-contracts.git blockchain/lib/openzeppelin
-```
+O script baixa o OpenZeppelin, compila os contratos, gera os wrappers e remove a
+biblioteca ao final. Depois, reimplante os contratos e atualize os endereços no `.env`.
 
 ## Protocolo de comunicação
 

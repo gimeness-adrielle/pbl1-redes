@@ -1,4 +1,4 @@
-package me.gimenez.server.auth;
+package me.gimenez.server.user;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -56,5 +56,10 @@ public class UserRepository {
 
     public boolean existsByEmail(String email) {
         return users.values().stream().anyMatch(user -> user.email().equals(email));
+    }
+
+    public String findNameById(UUID userId) {
+        User user = users.get(userId);
+        return user != null ? user.name() : null;
     }
 }

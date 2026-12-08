@@ -12,4 +12,10 @@ public record Reservation(
     public Reservation(UUID id, UUID passengerId, List<Segment> segments) {
         this(id, passengerId, segments, segments.stream().mapToDouble(Segment::getPrice).sum());
     }
+
+    public record Summary(
+            Reservation reservation,
+            List<Segment.Status> segmentStatus
+    ) {
+    }
 }

@@ -15,6 +15,7 @@ public final class ItineraryDTO {
 
     public record Response(
             double totalPrice,
-            List<Segment> segments
+            List<Segment> segments,
+            List<ReputationSummary> driverReputations
     ) {}
 }

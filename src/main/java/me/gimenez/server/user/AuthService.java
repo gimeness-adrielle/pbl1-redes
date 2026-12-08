@@ -1,4 +1,4 @@
-package me.gimenez.server.auth;
+package me.gimenez.server.user;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -65,5 +65,13 @@ public class AuthService {
                 log.warn("Usuário {} criado, mas o crédito inicial falhou: {}", id, e.getMessage());
             }
         }
+    }
+
+    public String getUserName(UUID userId) {
+        String name = repository.findNameById(userId);
+        if (name == null){
+            throw new InvalidUserException("Usuário não encontrado pelo ID informado.");
+        }
+        return name;
     }
 }

@@ -37,6 +37,8 @@ public class Segment {
         @Future(message = "A data não pode ser antiga.")
         private final LocalDateTime arrivalAt;
 
+        private final String driverWalletAddress;
+
         @JsonCreator(mode = JsonCreator.Mode.PROPERTIES)
         public Segment (
                 @JsonProperty("id") UUID id,
@@ -46,7 +48,8 @@ public class Segment {
                 @JsonProperty("price") double price,
                 @JsonProperty("availableSeats") int availableSeats,
                 @JsonProperty("departureAt") LocalDateTime departureAt,
-                @JsonProperty("arrivalAt") LocalDateTime arrivalAt
+                @JsonProperty("arrivalAt") LocalDateTime arrivalAt,
+                @JsonProperty("driverWalletAddress") String driverWalletAddress
         ){
                 this.id =  id;
                 this.serverId = serverId;
@@ -56,6 +59,7 @@ public class Segment {
                 this.availableSeats = availableSeats;
                 this.departureAt = departureAt;
                 this.arrivalAt = arrivalAt;
+                this.driverWalletAddress = driverWalletAddress;
         }
 
         public static Segment from(SegmentDTO.Response response){
@@ -67,8 +71,17 @@ public class Segment {
                         response.price(),
                         response.availableSeats(),
                         response.departureAt(),
-                        response.arrivalAt()
+                        response.arrivalAt(),
+                        response.driverWalletAddress()
                 );
+        }
+
+        public enum Status {
+                HELD,
+                PAYMENT_CONFIRMED,
+                PAID_WITHOUT_CONFIRMATION,
+                REFUNDED,
+                PRESENCE_CONFIRMED
         }
 }
 

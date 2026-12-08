@@ -1,21 +1,28 @@
+
 services:
   client1:
     build: .
     container_name: client1
     command: ["java", "-jar", "app.jar", "client"]
+    env_file:
+      - .env
     environment:
       SERVER_IP: ${SERVER1_IP}
       SOCKET_PORT: 7071
     stdin_open: true
     tty: true
+    networks:
+      - projetoredes_besu_net
 
   client2:
     build: .
     container_name: client2
     command: ["java", "-jar", "app.jar", "client"]
+    env_file:
+      - .env
     environment:
-      SERVER_IP: ${SERVER2_IP}
-      SOCKET_PORT: 7072
+      SERVER_IP: ${SERVER1_IP}
+      SOCKET_PORT: 7071
     stdin_open: true
     tty: true
 
@@ -23,8 +30,14 @@ services:
     build: .
     container_name: client3
     command: ["java", "-jar", "app.jar", "client"]
+    env_file:
+      - .env
     environment:
       SERVER_IP: ${SERVER3_IP}
       SOCKET_PORT: 7073
     stdin_open: true
     tty: true
+
+networks:
+  projetoredes_besu_net:
+    external: true

@@ -3,9 +3,7 @@ package me.gimenez.client;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
-import me.gimenez.domain.dto.RideDTO;
-import me.gimenez.domain.dto.SegmentDTO;
-import me.gimenez.domain.dto.Response;
+import me.gimenez.domain.dto.*;
 
 import java.math.BigInteger;
 import java.time.LocalDateTime;
@@ -39,11 +37,35 @@ public class DriverClient {
 
     public String deleteRide(UUID rideId){
         Response response = client.sendRequest("DELETE_RIDE", rideId);
+        System.out.println("response: " + response);
         return response.message();
     }
 
     public BigInteger getBalance(){
         Response response = client.sendRequest("GET_BALANCE", null);
         return mapper.convertValue(response.data(), new TypeReference<>() {});
+    }
+
+    public List<DriverReservation> listReservations(){
+        Response response = client.sendRequest("LIST_DRIVER_RESERVATIONS", null);
+        return mapper.convertValue(response.data(), new TypeReference<>() {});
+    }
+
+    public String releasePendingPayments(){
+        return client.sendRequest("RELEASE_PENDING_PAYMENTS", null).message();
+    }
+
+    public String reportPassenger(UUID reservationId, int segmentIdx, int category, String description){
+        return client.sendRequest("REPORT_PASSENGER",
+                new Request.ReportUser(reservationId, segmentIdx, category, description)).message();
+    }
+
+    public ReputationSummary getReputation(){
+        Response response = client.sendRequest("GET_REPUTATION", null);
+        return mapper.convertValue(response.data(), new TypeReference<>() {});
+    }
+
+    public Response getUserName(UUID userId) {
+        return client.sendRequest("GET_USER_NAME", userId);
     }
 }

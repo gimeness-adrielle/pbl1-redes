@@ -7,6 +7,8 @@ import lombok.extern.slf4j.Slf4j;
 import me.gimenez.domain.dto.Request;
 import me.gimenez.domain.dto.Response;
 import me.gimenez.server.blockchain.BlockchainService;
+import me.gimenez.server.blockchain.PaymentService;
+import me.gimenez.server.blockchain.ReputationService;
 import me.gimenez.server.exceptions.CommunicationErrorException;
 import me.gimenez.server.exceptions.InvalidUserException;
 import me.gimenez.domain.models.User;
@@ -15,11 +17,12 @@ import me.gimenez.domain.dto.RegisterRequest;
 import me.gimenez.domain.models.UserType;
 import me.gimenez.server.reservations.ReservationService;
 import me.gimenez.server.rides.RideService;
-import me.gimenez.server.auth.AuthService;
+import me.gimenez.server.user.AuthService;
 
 import java.io.*;
 import java.math.BigInteger;
 import java.net.Socket;
+import java.util.UUID;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -31,7 +34,9 @@ public class ClientHandler implements Runnable {
     private final AuthService authService;
     private final RideService rideService;
     private final ReservationService reservationService;
+    private final ReputationService reputationService;
     private final BlockchainService blockchainService;
+    private final PaymentService paymentService;
 
     private DriverHandler driverHandler;
     private PassengerHandler passengerHandler;
@@ -91,6 +96,10 @@ public class ClientHandler implements Runnable {
                 handleGetBalance();
                 break;
 
+            case "GET_USER_NAME":
+                handleGetUserName(request);
+                break;
+
             default:
                 handleAuthenticatedRequest(request);
         }
@@ -107,9 +116,10 @@ public class ClientHandler implements Runnable {
         }
 
         if (currentUser.userType() == UserType.DRIVER) {
-            driverHandler = new DriverHandler(mapper, rideService, this, currentUser);
+            driverHandler = new DriverHandler(mapper, rideService, paymentService, reputationService, this, currentUser);
         } else {
-            passengerHandler = new PassengerHandler(mapper, this, rideService, reservationService, currentUser);
+            passengerHandler = new PassengerHandler(
+                    mapper, this, rideService, reservationService, paymentService, reputationService, currentUser);
         }
 
         sendResponse(Response.ok("Login realizado com sucesso!", currentUser.userType()));
@@ -144,4 +154,10 @@ public class ClientHandler implements Runnable {
         sendResponse(Response.ok("Consulta de saldo realizada com sucesso.", balance));
     }
 
+    private void handleGetUserName(Request request){
+        UUID userId = mapper.convertValue(request.data(), UUID.class);
+        String name = authService.getUserName(userId);
+
+        sendResponse(Response.ok("Nome do usuário lido com sucesso.", currentUser.name()));
+    }
 }

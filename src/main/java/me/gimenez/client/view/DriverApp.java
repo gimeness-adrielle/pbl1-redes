@@ -2,16 +2,19 @@ package me.gimenez.client.view;
 
 import lombok.RequiredArgsConstructor;
 import me.gimenez.client.DriverClient;
-import me.gimenez.domain.dto.RideDTO;
-import me.gimenez.domain.dto.SegmentDTO;
+import me.gimenez.domain.dto.*;
+import me.gimenez.domain.models.Segment;
 
+import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
+import static me.gimenez.domain.models.Segment.Status.*;
 import static me.gimenez.util.InputValidation.*;
+import static me.gimenez.util.ViewFormat.dateTime;
 
 @RequiredArgsConstructor
 public class DriverApp {
@@ -28,6 +31,10 @@ public class DriverApp {
             System.out.println("2- Listar caronas cadastradas");
             System.out.println("3- Cancelar uma carona");
             System.out.println("4- Consultar saldo");
+            System.out.println("5- Ver reservas nos meus trechos");
+            System.out.println("6- Receber pagamentos pendentes");
+            System.out.println("7- Denunciar um passageiro");
+            System.out.println("8- Minha reputação");
             System.out.println("q- Sair");
 
             String choice = sc.nextLine();
@@ -37,6 +44,10 @@ public class DriverApp {
                 case "2": showDriverRides(); break;
                 case "3": showDeleteRide(); break;
                 case "4": showBalance(); break;
+                case "5": showDriverReservations(); break;
+                case "6": showReleasePendingPayments(); break;
+                case "7": showReportPassenger(); break;
+                case "8": showReputation(); break;
                 case "Q":
                 case "q": return;
                 default:
@@ -109,11 +120,11 @@ public class DriverApp {
         System.out.println("Veja abaixo todas as suas caronas cadastradas.");
         for (int i = 0; i<rides.size(); i++) {
             RideDTO.Response ride = rides.get(i);
-
-            System.out.print("\nViagem " + (i+1) + " | ");
-            System.out.println(ride.departureAt().toLocalDate() + " saída às " + ride.departureAt().toLocalTime());
-
             List<SegmentDTO.Response> segments =  ride.segments();
+
+            System.out.println("\nViagem " + (i+1)
+                    + " | Saída: " + dateTime(ride.departureAt())
+                    + " | Chegada : " + dateTime(ride.segments().getLast().arrivalAt()));
 
             System.out.println("Trechos da viagem:");
 
@@ -124,7 +135,7 @@ public class DriverApp {
                 if (segment.availableSeats() == 0){
                     System.out.println("    Status: LOTADO.\n");
                 } else {
-                    System.out.println("    Status: " + segment.availableSeats() + " assentos disponíveis.\n");
+                    System.out.println("    Status: " + ride.seats() + "/" + segment.availableSeats() + " assentos disponíveis.\n");
                 }
             }
         }
@@ -143,6 +154,9 @@ public class DriverApp {
             System.out.println("ERRO: Escolha o número válido de uma viagem.");
             return;
         }
+        System.out.println("Todas as reservas desta carona serão canceladas e os passageiros serão reembolsados integralmente.");
+        System.out.println("Se faltar menos que o prazo de cancelamento para a partida, será registrado um cancelamento tardio na sua reputação.");
+
         RideDTO.Response ride = rides.get(idx-1);
         String response = driverClient.deleteRide(ride.id());
 
@@ -153,7 +167,83 @@ public class DriverApp {
         BigInteger balance = driverClient.getBalance();
         if (balance == null){
             System.out.println("Não foi possível consultar seu saldo.");
+            return;
         }
-        System.out.println("Saldo: " + balance);
+        System.out.printf("Saldo: R$ %.2f%n", new BigDecimal(balance).movePointLeft(2));
+    }
+
+    private List<DriverReservation> showDriverReservations(){
+        List<DriverReservation> reservations = driverClient.listReservations();
+        if (reservations == null || reservations.isEmpty()){
+            System.out.println("Não há reservas nos seus trechos.");
+            return null;
+        }
+
+        System.out.println("\n=== Reservas nos seus trechos ===\n");
+        for (int i = 0; i < reservations.size(); i++) {
+            DriverReservation reservation = reservations.get(i);
+            System.out.println((i+1) + "- " + reservation.origin() + " → " + reservation.destination()
+                    + " | saída " + reservation.departureAt() + " | chegada " + reservation.arrivalAt());
+            System.out.println("      | Passageiro: " + driverClient.getUserName(reservation.passengerId()));
+            System.out.println("      Situação: " + statusText(reservation.status()) + "\n");
+        }
+
+        return reservations;
+    }
+
+    private void showReleasePendingPayments(){
+        System.out.println("Liberando os pagamentos dos trechos cujo prazo de confirmação já terminou...");
+        System.out.println(driverClient.releasePendingPayments());
+    }
+
+    private void showReportPassenger(){
+        List<DriverReservation> reservations = showDriverReservations();
+        if (reservations == null){ return; }
+
+        Integer idx = readInteger("Digite o número da reserva para denunciar o passageiro ou digite 'q' para cancelar.\n");
+        if (idx == null){ return; }
+
+        if (idx-1 < 0 || idx-1 >= reservations.size()) {
+            System.out.println("ERRO: Escolha o número válido de uma reserva.");
+            return;
+        }
+        DriverReservation reservation = reservations.get(idx-1);
+
+        System.out.println("Digite o motivo da denúncia:");
+        System.out.println("1- Comportamento");
+        System.out.println("2- Segurança");
+        System.out.println("3- Fraude");
+        System.out.println("4- Outro");
+        Integer reason = readInteger("Digite o número do motivo da denúncia ou digite 'q' para cancelar.\n");
+        if (reason == null){ return; }
+
+        System.out.println("Digite uma descrição para a denúncia (ou deixe em branco):");
+        String description = sc.nextLine();
+
+        System.out.println(driverClient.reportPassenger(reservation.reservationId(), reservation.segmentIdx(), reason, description));
+    }
+
+    private void showReputation(){
+        ReputationSummary summary = driverClient.getReputation();
+        if (summary == null){
+            System.out.println("Não foi possível consultar sua reputação.");
+            return;
+        }
+
+        System.out.println("\n=== Minha reputação ===");
+        System.out.println("Nota média: " + summary.averageGrade() + " (" + summary.totalEvaluations() + " avaliações)");
+        System.out.println("Cancelamentos tardios: " + summary.lateCancellations());
+        System.out.println("Denúncias recebidas: " + summary.reportsReceived());
+    }
+
+    private String statusText(Segment.Status status){
+        return switch (status) {
+            case HELD -> "Valor retido, aguardando a viagem";
+            case PRESENCE_CONFIRMED -> "Presença confirmada, pagamento a liberar";
+            case PAYMENT_CONFIRMED -> "Pagamento recebido";
+            case PAID_WITHOUT_CONFIRMATION -> "Pagamento recebido, passageiro não confirmou presença";
+            case REFUNDED -> "Valor devolvido ao passageiro";
+            default -> status.name();
+        };
     }
 }

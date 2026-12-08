@@ -16,6 +16,8 @@ services:
       - --profile=ENTERPRISE
       - --rpc-http-port=8545
       - --min-gas-price=0
+      - --revert-reason-enabled
+      - --rpc-http-host=0.0.0.0
     ports:
       - "8545:8545"
       - "30303:30303/tcp"
@@ -46,6 +48,8 @@ services:
       - --rpc-http-port=8546
       - --min-gas-price=0
       - --bootnodes=${BESU_BOOTNODE}
+      - --revert-reason-enabled
+      - --rpc-http-host=0.0.0.0
     ports:
       - "8546:8546"
       - "30304:30304/tcp"
@@ -76,6 +80,8 @@ services:
       - --rpc-http-port=8547
       - --min-gas-price=0
       - --bootnodes=${BESU_BOOTNODE}
+      - --revert-reason-enabled
+      - --rpc-http-host=0.0.0.0
     ports:
       - "8547:8547"
       - "30305:30305/tcp"

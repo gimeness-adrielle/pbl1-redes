@@ -2,10 +2,10 @@ package me.gimenez.client.view;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import me.gimenez.client.AuthClient;
 import me.gimenez.client.Client;
 import me.gimenez.client.DriverClient;
 import me.gimenez.client.PassengerClient;
+import me.gimenez.client.UserClient;
 import me.gimenez.domain.models.UserType;
 import me.gimenez.domain.dto.Response;
 
@@ -20,17 +20,19 @@ public class ClientApp {
 
     private final DriverApp driverApp;
     private final PassengerApp passengerApp;
+    private final AuditApp auditApp;
 
     private final Client client;
-    private final AuthClient authClient;
+    private final UserClient userClient;
 
     public ClientApp() {
         ObjectMapper mapper = new ObjectMapper();
         mapper.registerModule(new JavaTimeModule());
+        auditApp = new AuditApp(sc);
 
         client = new Client(mapper);
 
-        authClient = new AuthClient(client, mapper);
+        userClient = new UserClient(client, mapper);
         DriverClient driverClient = new DriverClient(client, mapper);
         PassengerClient passengerClient = new PassengerClient(client, mapper);
 
@@ -39,7 +41,6 @@ public class ClientApp {
     }
 
     public void init()  {
-        client.connect();
         System.out.println("Olá, seja bem-vindo ao GoTogether!");
         showAuth();
     }
@@ -51,16 +52,19 @@ public class ClientApp {
             System.out.println("Selecione uma opção: ");
             System.out.println("1- Entrar na conta");
             System.out.println("2- Registrar uma conta");
+            System.out.println("3- Auditar a blockchain (modo desenvolvedor)");
             System.out.println("q- Sair");
 
             String choice = sc.nextLine();
 
             switch(choice) {
-                case "1": showLogin(); break;
-                case "2": showRegister(); break;
+                case "1": client.connect(); showLogin(); break;
+                case "2": client.connect(); showRegister(); break;
+                case "3": auditApp.start(); break;
                 case "Q":
                 case "q": {
                     System.out.println("Encerrando...");
+                    auditApp.close();
                     client.close();
                     return;
                 }
@@ -82,7 +86,7 @@ public class ClientApp {
             String password = sc.nextLine();
             if (isQuitting(password)) { return; }
 
-            Response response = authClient.login(email, password);
+            Response response = userClient.login(email, password);
 
             if (response.status().equals("ERROR")) {
                 System.out.println("\nUsuário ou senha incorretos.");
@@ -130,7 +134,7 @@ public class ClientApp {
                 return;
         }
 
-        Response response = authClient.register(email, name, password, userType);
+        Response response = userClient.register(email, name, password, userType);
 
         if ("OK".equals(response.status())) {
             System.out.println("Sua conta foi registrada com sucesso!");

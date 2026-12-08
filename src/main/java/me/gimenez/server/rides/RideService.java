@@ -2,19 +2,19 @@ package me.gimenez.server.rides;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import me.gimenez.domain.dto.ItineraryDTO;
-import me.gimenez.domain.dto.ReservationDTO;
-import me.gimenez.domain.dto.RideDTO;
-import me.gimenez.domain.dto.SegmentDTO;
+import me.gimenez.domain.dto.*;
 import me.gimenez.domain.models.*;
+import me.gimenez.server.blockchain.PaymentService;
 import me.gimenez.server.exceptions.NotFoundException;
 import me.gimenez.server.exceptions.PersistenceErrorException;
+import me.gimenez.server.exceptions.ReservationNotCreatedException;
 import me.gimenez.server.exceptions.RideNotCreatedException;
 import me.gimenez.server.reservations.ReservationRepository;
 import me.gimenez.server.rest.PeerClient;
 import me.gimenez.server.transactions.TransactionCoordinatorService;
 import me.gimenez.util.LockService;
 import me.gimenez.util.PeerProperties;
+import me.gimenez.util.TimeUtil;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -35,6 +35,7 @@ public class RideService {
     private final ReservationRepository reservationRepository;
     private final TransactionCoordinatorService coordinatorService;
     private final LockService lockService;
+    private final PaymentService paymentService;
 
     /** This function calls the {@link RideRepository} class to filter and retrieve all
      * the rides for the driver specified by the unique identifier in the parameter.
@@ -54,6 +55,9 @@ public class RideService {
         List<Segment> segments = new ArrayList<>();
 
         for (SegmentDTO.Request s: request.segments()){
+            if (s.price() <= 0) {
+                throw new RideNotCreatedException("O preço do trecho deve ser maior que zero.");
+            }
             if(s.departureAt().isAfter(s.arrivalAt())){
                 throw new RideNotCreatedException("A data e hora de chegada não pode ser antes da data de saída.");
             }
@@ -65,7 +69,8 @@ public class RideService {
                     s.price(),
                     request.seats(),
                     s.departureAt(),
-                    s.arrivalAt()
+                    s.arrivalAt(),
+                    driver.walletAddress()
             );
 
             segments.add(segment);
@@ -144,7 +149,7 @@ public class RideService {
     ){
         if (currentCity.equalsIgnoreCase(destination)) {
             double totalPrice = path.stream().mapToDouble(Segment::getPrice).sum();
-            ItineraryDTO.Response itineraryResponse = new ItineraryDTO.Response(totalPrice, new ArrayList<>(path));
+            ItineraryDTO.Response itineraryResponse = new ItineraryDTO.Response(totalPrice, new ArrayList<>(path), null);
 
             itineraries.add(itineraryResponse);
             return;
@@ -193,6 +198,16 @@ public class RideService {
 
         List<Reservation> allReservations = new ArrayList<>(localReservations);
         allReservations.addAll(remoteReservations);
+
+        if (segments.stream().anyMatch(s -> s.getDepartureAt().isBefore(LocalDateTime.now(TimeUtil.ZONE)))) {
+            throw new ReservationNotCreatedException("Não é possível cancelar uma carona que já começou.");
+        }
+
+        // A rede devolve o dinheiro (100%) e registra o cancelamento tardio no motorista, se for o caso
+        Set<UUID> rideSegmentIds = segments.stream().map(Segment::getId).collect(Collectors.toSet());
+        for (Reservation reservation : allReservations) {
+            paymentService.cancelRide(reservation, rideSegmentIds, ride.driverId());
+        }
 
         Map<String, List<UUID>> segmentsByServer = allReservations.stream()
                 .flatMap(reservation -> reservation.segments().stream())
@@ -248,5 +263,60 @@ public class RideService {
         } finally {
             locks.forEach(ReentrantLock::unlock);
         }
+    }
+
+    public List<DriverReservation> listDriverReservations(UUID driverId){
+        List<UUID> segmentIds = driverSegmentIds(driverId);
+        if (segmentIds.isEmpty()) { return List.of(); }
+
+        List<DriverReservation> result = new ArrayList<>();
+        for (Reservation reservation : reservationsOf(segmentIds)) {
+            for (int i = 0; i < reservation.segments().size(); i++) {
+                Segment segment = reservation.segments().get(i);
+                if (!segmentIds.contains(segment.getId())) { continue; }
+
+                result.add(new DriverReservation(
+                        reservation.id(),
+                        i,
+                        reservation.passengerId(),
+                        segment.getOrigin(),
+                        segment.getDestination(),
+                        segment.getDepartureAt(),
+                        segment.getArrivalAt(),
+                        paymentService.segmentStatusOf(reservation.id(), i, driverId)
+                ));
+            }
+        }
+        return result;
+    }
+
+    public int releasePendingPayments(UUID driverId){
+        List<UUID> segmentIds = driverSegmentIds(driverId);
+        if (segmentIds.isEmpty()) { return 0; }
+
+        int released = 0;
+        for (Reservation reservation : reservationsOf(segmentIds)) {
+            for (int i = 0; i < reservation.segments().size(); i++) {
+                Segment segment = reservation.segments().get(i);
+                if (segmentIds.contains(segment.getId())
+                        && paymentService.releaseByDeadline(reservation.id(), i, driverId)) {
+                    released++;
+                }
+            }
+        }
+        return released;
+    }
+
+    private List<UUID> driverSegmentIds(UUID driverId){
+        return rideRepository.getRidesByDriver(driverId).stream()
+                .flatMap(ride -> ride.segments().stream())
+                .map(Segment::getId)
+                .toList();
+    }
+
+    private List<Reservation> reservationsOf(List<UUID> segmentIds){
+        List<Reservation> reservations = new ArrayList<>(reservationRepository.findReservationBySegments(segmentIds));
+        reservations.addAll(peerClient.fetchReservations(segmentIds));
+        return reservations;
     }
 }

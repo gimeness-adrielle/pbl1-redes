@@ -1,1 +1,21 @@
-[ ]
+[ {
+  "txId" : "1e575d69-4fe9-4121-9cb4-e8d156ffafea",
+  "coordinatorId" : "server-1",
+  "segmentIds" : null,
+  "type" : "CANCEL_RESERVATION",
+  "logicalTimestamp" : 8,
+  "reservationData" : null,
+  "decision" : "COMMIT",
+  "currentStatus" : "COMMITTED",
+  "participants" : { }
+}, {
+  "txId" : "d06a8bb5-4281-4bbd-94a4-9e2c48ad3f68",
+  "coordinatorId" : "server-1",
+  "segmentIds" : null,
+  "type" : "CANCEL_RESERVATION",
+  "logicalTimestamp" : 5,
+  "reservationData" : null,
+  "decision" : "COMMIT",
+  "currentStatus" : "COMMITTED",
+  "participants" : { }
+} ]

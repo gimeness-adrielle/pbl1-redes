@@ -30,12 +30,15 @@ public class Client implements AutoCloseable{
     public void connect(){
         try {
             this.socket = new Socket(serverIp, serverPort);
+            this.socket.setSoTimeout(15000);
+
             out = new PrintWriter(socket.getOutputStream(), true);
             in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
         } catch (UnknownHostException e){
             throw new ServerUnavailableException("Não foi possível conectar ao servidor. Verifique se o servidor está disponível.");
+        } catch (java.net.SocketTimeoutException e) {
+            throw new CommunicationErrorException("O servidor não respondeu dentro de 15 segundos.");
         } catch (IOException e){
-            System.out.println(e.getMessage());
             throw new CommunicationErrorException("Falha ao abrir canais de comunicação com o servidor.");
         }
     }

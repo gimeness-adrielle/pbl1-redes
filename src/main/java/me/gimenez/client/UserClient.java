@@ -7,8 +7,10 @@ import me.gimenez.domain.dto.LoginRequest;
 import me.gimenez.domain.dto.RegisterRequest;
 import me.gimenez.domain.models.UserType;
 
+import java.util.UUID;
+
 @RequiredArgsConstructor
-public class AuthClient {
+public class UserClient {
     private final Client client;
     private final ObjectMapper mapper;
 

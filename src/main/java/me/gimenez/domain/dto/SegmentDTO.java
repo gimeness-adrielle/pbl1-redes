@@ -23,7 +23,8 @@ public final class SegmentDTO {
             double price,
             int availableSeats,
             LocalDateTime departureAt,
-            LocalDateTime arrivalAt
+            LocalDateTime arrivalAt,
+            String driverWalletAddress
     ) {
 
         public static SegmentDTO.Response from(Segment segment) {
@@ -35,7 +36,8 @@ public final class SegmentDTO {
                     segment.getPrice(),
                     segment.getAvailableSeats(),
                     segment.getDepartureAt(),
-                    segment.getArrivalAt()
+                    segment.getArrivalAt(),
+                    segment.getDriverWalletAddress()
             );
         }
     }

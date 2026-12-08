@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -54,8 +55,10 @@ public class ReservationRepository {
         mapper.writerWithDefaultPrettyPrinter().writeValue(path.toFile(), reservations.values());
     }
 
-    public List<Reservation> listAllUserReservations(UUID userId){
-        return reservations.values().stream().filter(reservation -> reservation.passengerId().equals(userId)).toList();
+    public List<Reservation> findAllByPassengerId(UUID userId){
+        return reservations.values().stream()
+                .filter(r -> r.passengerId().equals(userId))
+                .toList();
     }
 
     public Reservation getById(UUID id){

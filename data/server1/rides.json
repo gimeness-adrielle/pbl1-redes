@@ -1,16 +1,33 @@
 [ {
-  "id" : "391385d9-a1e8-465e-8c52-3560019827c3",
-  "driverId" : "fce3ab34-5ce2-482d-b9b5-2b09598d30fc",
+  "id" : "4f60395b-47f2-4cb3-87bd-b7888541717a",
+  "driverId" : "2d553f96-6cad-48ed-9157-2875a94ea260",
   "seats" : 3,
-  "departureAt" : [ 2029, 11, 3, 7, 30 ],
+  "departureAt" : [ 2026, 12, 8, 13, 22 ],
   "segments" : [ {
-    "id" : "225d2faa-d9d1-4dd5-b816-568a220b56fd",
+    "id" : "eeab3860-13bb-4df3-964a-32f4d1a0b09b",
+    "serverId" : "server-1",
+    "origin" : "Salvador",
+    "destination" : "Feira De Santana",
+    "price" : 100.0,
+    "availableSeats" : 2,
+    "departureAt" : [ 2026, 12, 8, 13, 22 ],
+    "arrivalAt" : [ 2026, 12, 8, 13, 23 ],
+    "driverWalletAddress" : "0x38b06683641da579b501a375615d2fd38f27bc05"
+  } ]
+}, {
+  "id" : "d182742f-6380-4b92-8b42-996e3601b6af",
+  "driverId" : "c841c07d-8eb8-42d6-9f72-c3031bfb8f18",
+  "seats" : 3,
+  "departureAt" : [ 2026, 12, 8, 13, 25 ],
+  "segments" : [ {
+    "id" : "360a0946-6b59-478f-9c69-7b3b9fbf63a5",
     "serverId" : "server-1",
     "origin" : "Feira De Santana",
-    "destination" : "Salvador",
-    "price" : 60.0,
-    "availableSeats" : 3,
-    "departureAt" : [ 2029, 11, 3, 7, 30 ],
-    "arrivalAt" : [ 2029, 11, 3, 8, 30 ]
+    "destination" : "Itaberaba",
+    "price" : 100.0,
+    "availableSeats" : 2,
+    "departureAt" : [ 2026, 12, 8, 13, 25 ],
+    "arrivalAt" : [ 2026, 12, 8, 13, 30 ],
+    "driverWalletAddress" : "0x3eb3ccc3c8238be4ddc1a4ca4209e67d67c9bb35"
   } ]
 } ]

@@ -25,13 +25,14 @@ class WalletAndTokenIntegrationTest {
     public void setup() {
         String password = System.getenv("COMPANY_WALLET_PASSWORD");
         String token = System.getenv("TOKEN_CONTRACT_ADDRESS");
+        String payment = System.getenv("PAYMENT_CONTRACT_ADDRESS");
         Assumptions.assumeTrue(password != null && token != null,
                 "Defina WALLET_PASSWORD e TOKEN_CONTRACT_ADDRESS");
         Assumptions.assumeTrue(Files.exists(Paths.get("data", "wallets", "company.json")),
                 "Copie company.json para data/wallets/");
 
         wallets = new WalletService(password);
-        chain = new BlockchainService("http://localhost:8545", token, wallets);
+        chain = new BlockchainService("http://localhost:8545", token, payment, null, wallets);
     }
 
     @Test

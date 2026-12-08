@@ -12,6 +12,8 @@ services:
       - "7771:8080"
     volumes:
       - ./data/server1:/app/data
+    networks:
+      - projetoredes_besu_net
 
   server2:
     build: .
@@ -26,6 +28,8 @@ services:
       - "7772:8080"
     volumes:
       - ./data/server2:/app/data
+    networks:
+      - projetoredes_besu_net
 
   server3:
     build: .
@@ -40,3 +44,9 @@ services:
       - "7773:8080"
     volumes:
       - ./data/server3:/app/data
+    networks:
+      - projetoredes_besu_net
+
+networks:
+  projetoredes_besu_net:
+    external: true

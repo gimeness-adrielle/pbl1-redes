@@ -4,6 +4,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import me.gimenez.domain.dto.ReservationDTO;
 import me.gimenez.domain.models.Transaction;
+import me.gimenez.domain.models.TransactionType;
+import me.gimenez.server.blockchain.PaymentService;
 import me.gimenez.server.reservations.ReservationService;
 import me.gimenez.server.rest.PeerClient;
 import me.gimenez.util.HoldManager;
@@ -24,6 +26,7 @@ public class TransactionRecoveryService {
     private final TransactionRepository transactionRepository;
     private final TransactionService transactionService;
     private final TransactionCoordinatorService coordinatorService;
+    private final PaymentService paymentService;
     private final ReservationService reservationService;
 
     @EventListener(ApplicationReadyEvent.class)
@@ -62,12 +65,18 @@ public class TransactionRecoveryService {
                     case PREPARE:{
                         transactionService.abort(tx.getTxId());
                         peerClient.sendDecision(tx.getTxId(), participants, "abort");
+                        if (tx.getType() == TransactionType.CREATE_RESERVATION) {
+                            ReservationDTO.Data data = tx.getReservationData();
+                            paymentService.undoIfPending(data.reservationId(), data.userId());
+                        }
                         break;
                     }
                     case COMMIT:
                         coordinatorService.retryCommit(tx.getTxId(), participants);
-                        ReservationDTO.Data reservationData = tx.getReservationData();
-                        reservationService.buildReservation(reservationData.reservationId(), reservationData.segments(), reservationData.userId());
+                        ReservationDTO.Data data = tx.getReservationData();
+                        reservationService.buildReservation(data.reservationId(), data.segments(), data.userId());
+                        paymentService.confirmIfPending(data.reservationId(), data.userId());
+                        break;
                 }
             } else{
                 log.info("Asking status to coordinator...");
