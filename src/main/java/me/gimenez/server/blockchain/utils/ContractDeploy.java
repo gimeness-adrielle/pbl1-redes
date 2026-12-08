@@ -11,71 +11,100 @@ import org.web3j.protocol.http.HttpService;
 import org.web3j.tx.gas.StaticGasProvider;
 
 import java.math.BigInteger;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 
-import static me.gimenez.util.Utility.CANCEL_WINDOW;
-import static me.gimenez.util.Utility.CONFIRM_WINDOW;
+import static me.gimenez.util.Utility.*;
 
 public class ContractDeploy {
     public static int RETENTION_PERCENTAGE = 30;
 
     static void main() throws Exception {
-
-        // Endereços impressos pelo CompanyWalletGenerator
-        List<String> companies = Arrays.asList(
-                "0x9906711a3fb53a771d0451ee65dec4a93099d341",
-                "0xa73d6d80f28c52de118c2d0e6ace19c47f589b7c",
-                "0x953b7fe731f1ae685336117f4bab71da34514eb8"
-        );
-
         String password = System.getenv("COMPANY_WALLET_PASSWORD");
 
         if (password == null || password.isBlank()) {
-            throw new IllegalStateException("COMPANY_WALLET_PASSWORD não configurada");
+            throw new IllegalStateException(
+                    "COMPANY_WALLET_PASSWORD não configurada"
+            );
         }
 
-        Credentials deployer = WalletUtils.loadCredentials(
-                password,
-                "data/server1/wallets/company.json"
+        String rpcUrl = getEnvOrDefault("BESU_RPC_URL", "http://localhost:8545");
+
+        List<Credentials> companyWallets = List.of(
+                WalletUtils.loadCredentials(
+                        password, "data/server1/wallets/company.json"),
+                WalletUtils.loadCredentials(
+                        password, "data/server2/wallets/company.json"),
+                WalletUtils.loadCredentials(
+                        password, "data/server3/wallets/company.json")
         );
 
-        System.out.println("passou aq1");
-        StaticGasProvider gasProvider = new StaticGasProvider(BigInteger.ZERO, BigInteger.valueOf(4_000_000));
+        List<String> companies = companyWallets.stream()
+                .map(Credentials::getAddress)
+                .toList();
 
-        Web3j web3j = Web3j.build(new HttpService("http://localhost:8545"));
+        Credentials deployer = companyWallets.getFirst();
 
-        VaiJuntoToken token = VaiJuntoToken.deploy(
-                web3j,
-                deployer,
-                gasProvider,
-                companies
-        ).send();
-        System.out.println("passou aq1");
+        Web3j web3j = Web3j.build(new HttpService(rpcUrl));
 
-        Reputation reputation = Reputation.deploy(
-                web3j,
-                deployer,
-                gasProvider
-        ).send();
+        try {
+            StaticGasProvider gasProvider = new StaticGasProvider(BigInteger.ZERO, BigInteger.valueOf(4_000_000));
 
-        Payment payment = Payment.deploy(
-                web3j,
-                deployer,
-                gasProvider,
-                token.getContractAddress(),
-                reputation.getContractAddress(),
-                BigInteger.valueOf(CANCEL_WINDOW),
-                BigInteger.valueOf(CONFIRM_WINDOW),
-                BigInteger.valueOf(ContractDeploy.RETENTION_PERCENTAGE)
-        ).send();
+            System.out.println("Implantando contratos na rede...");
+            System.out.println("RPC: " + rpcUrl);
+            System.out.println("Deployer: " + deployer.getAddress());
 
-        reputation.configPayment(payment.getContractAddress()).send();
+            VaiJuntoToken token = VaiJuntoToken.deploy(
+                    web3j,
+                    deployer,
+                    gasProvider,
+                    companies
+            ).send();
 
-        System.out.println("Contrato implantado!");
-        System.out.println("Endereço do Contrato de Token: " + token.getContractAddress());
-        System.out.println("Endereço do Contrato de Payment: " + payment.getContractAddress());
-        System.out.println("Endereço do Contrato de Reputation: " + reputation.getContractAddress());
-        System.out.println("Deployer: " + deployer.getAddress());
+            Reputation reputation = Reputation.deploy(
+                    web3j,
+                    deployer,
+                    gasProvider
+            ).send();
+
+            Payment payment = Payment.deploy(
+                    web3j,
+                    deployer,
+                    gasProvider,
+                    token.getContractAddress(),
+                    reputation.getContractAddress(),
+                    BigInteger.valueOf(CANCEL_WINDOW),
+                    BigInteger.valueOf(CONFIRM_WINDOW),
+                    BigInteger.valueOf(RETENTION_PERCENTAGE)
+            ).send();
+
+            reputation.configPayment(payment.getContractAddress()).send();
+
+            // Salva os endereços para a configuração dos servidores.
+            String env = """
+                TOKEN_CONTRACT_ADDRESS=%s
+                PAYMENT_CONTRACT_ADDRESS=%s
+                REPUTATION_CONTRACT_ADDRESS=%s
+                """.formatted(
+                    token.getContractAddress(),
+                    payment.getContractAddress(),
+                    reputation.getContractAddress()
+            );
+
+            Files.writeString(Path.of(".env"), env);
+
+            System.out.println();
+            System.out.println("Contratos implantados e configurados!");
+            System.out.println("Token: " + token.getContractAddress());
+            System.out.println("Payment: " + payment.getContractAddress());
+            System.out.println("Reputation: " + reputation.getContractAddress());
+            System.out.println("Empresas autorizadas: " + companies);
+            System.out.println("Endereços salvos em .env");
+
+        } finally {
+            web3j.shutdown();
+        }
     }
 }

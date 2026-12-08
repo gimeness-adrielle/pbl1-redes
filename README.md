@@ -64,18 +64,63 @@ Para cliente (substitua client1 para o serviço que quer executar)
 ```
 docker compose -f compose-client.yaml up --build client1
 ```
+---
 
-### Como rodar os testes
+## Testes da Blockchain
 
-Primeiro, suba os servidores de teste:
+Para testar, primeiro suba os nós validadores:
 
 ```
-docker compose -f compose-test.yaml up --build -d
+docker compose -f compose-besu.yaml up -d
 ```
 
-Depois, rode os testes um por um:
+### VaiJuntoTokenBlockchainTest
 
+Testa:
 
+- Autorização de empresas para emissão de tokens;
+
+- Emissão de créditos para usuários;
+
+- Transferências entre carteiras;
+
+- Rejeição de emissão por usuários não autorizados;
+
+- Rejeição de transferências sem saldo suficiente;
+
+- Replicação e consulta do estado do token em outro nó Besu.
+
+```
+
+```
+
+### PaymentBlockchainTest
+
+Testa:
+
+- Bloqueio e restituição de créditos;
+
+- Cancelamento antecipado com restituição integral;
+
+- Cancelamento tardio com retenção e distribuição proporcional entre motoristas;
+
+- Confirmação de presença e liberação de pagamentos após o prazo;
+
+- Registro de ausência e impacto na reputação;
+
+- Cancelamento pelo motorista e registro da ocorrência;
+
+- Proteção contra operações não autorizadas sobre reservas;
+
+- Rejeição de reservas sem saldo suficiente;
+
+- Denúncias entre passageiros e motoristas, com autoria e descrição registradas na blockchain;
+
+- Prevenção de denúncias duplicadas e operações inválidas.
+
+```
+
+```
 
 ## Alterando os contratos
 
