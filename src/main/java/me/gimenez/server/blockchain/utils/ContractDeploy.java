@@ -11,8 +11,10 @@ import org.web3j.protocol.http.HttpService;
 import org.web3j.tx.gas.StaticGasProvider;
 
 import java.math.BigInteger;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.Arrays;
 import java.util.List;
 
@@ -21,7 +23,7 @@ import static me.gimenez.util.Utility.*;
 public class ContractDeploy {
     public static int RETENTION_PERCENTAGE = 30;
 
-    static void main() throws Exception {
+    public static void main(String[] args) throws Exception {
         String password = System.getenv("COMPANY_WALLET_PASSWORD");
 
         if (password == null || password.isBlank()) {
@@ -83,7 +85,10 @@ public class ContractDeploy {
             reputation.configPayment(payment.getContractAddress()).send();
 
             // Salva os endereços para a configuração dos servidores.
+            Path envPath = Path.of(".env");
+
             String env = """
+                # Endereços dos contratos
                 TOKEN_CONTRACT_ADDRESS=%s
                 PAYMENT_CONTRACT_ADDRESS=%s
                 REPUTATION_CONTRACT_ADDRESS=%s
@@ -93,7 +98,13 @@ public class ContractDeploy {
                     reputation.getContractAddress()
             );
 
-            Files.writeString(Path.of(".env"), env);
+            Files.writeString(
+                    envPath,
+                    env,
+                    StandardCharsets.UTF_8,
+                    StandardOpenOption.CREATE,
+                    StandardOpenOption.APPEND
+            );
 
             System.out.println();
             System.out.println("Contratos implantados e configurados!");

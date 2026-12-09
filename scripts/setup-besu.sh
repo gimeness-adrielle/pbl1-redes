@@ -36,13 +36,13 @@ for dir in network/keys/*/; do
 done
 echo ">> $((i-1)) chaves distribuídas"
 
-# O enode é a chave pública do nó 1, sem o prefixo 0x
-PUB="$(cat node1/data/key.pub)"; PUB="${PUB#0x}"
+PUB="$(cat node1/data/key.pub)"
+PUB="${PUB#0x}"
+
+BOOTNODE="enode://${PUB}@172.25.0.11:30303"
+
+echo "BESU_BOOTNODE=$BOOTNODE"
 
 # Já está tudo copiado: a pasta temporária não é mais necessária
 rm -rf network
 echo ">> Pasta temporária network removida"
-
-echo
-echo ">> Coloque esta linha no seu .env:"
-echo "BESU_BOOTNODE=enode://${PUB}@172.25.0.11:30303"

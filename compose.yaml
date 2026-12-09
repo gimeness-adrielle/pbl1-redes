@@ -13,7 +13,7 @@ services:
     volumes:
       - ./data/server1:/app/data
     networks:
-      - projetoredes_besu_net
+      - pbl1-redes_besu_net
 
   server2:
     build: .
@@ -29,7 +29,7 @@ services:
     volumes:
       - ./data/server2:/app/data
     networks:
-      - projetoredes_besu_net
+      - pbl1-redes_besu_net
 
   server3:
     build: .
@@ -45,8 +45,8 @@ services:
     volumes:
       - ./data/server3:/app/data
     networks:
-      - projetoredes_besu_net
+      - pbl1-redes_besu_net
 
 networks:
-  projetoredes_besu_net:
+  pbl1-redes_besu_net:
     external: true

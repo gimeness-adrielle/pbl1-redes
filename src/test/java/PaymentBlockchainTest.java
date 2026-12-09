@@ -21,7 +21,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PaymentBlockchainTest {
-    static final String NODE = "http://localhost:8545";
+    static final String NODE = "http://host.docker.internal:8545";
     static final long CHAIN_ID = 2026;
     static final ContractGasProvider GAS = new StaticGasProvider(BigInteger.ZERO, BigInteger.valueOf(4_000_000));
     static final int REPORT = 3;

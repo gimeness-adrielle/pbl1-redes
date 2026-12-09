@@ -17,16 +17,18 @@ de forma concorrente e atomicamente segura.
 A rede tem 3 nós validadores, um por empresa. As chaves dos nós **não estão
 versionadas**: são geradas localmente a partir do modelo `besu/qbftConfigFile.json`.
 
-1. Gere as chaves e o `genesis.json`
+1. Crie uma rede do zero com o script:
 
 ```bash
-./scripts/setup-besu.sh
+./scripts/bootstrap-blockchain.sh
 ```
 O script cria o `besu/genesis.json`, uma chave por nó em `besu/nodeN/data/key`
-e imprime a linha `BESU_BOOTNODE=...`. Copie essa linha para o seu `.env`
+e adiciona o BESU_BOOTNODE necessário no `.env` para subir a rede.
 (use `.env.example` como modelo). 
 
-2. Suba os nós
+Depois, sobe os nós, gera as carteiras das empresas e implanta os contratos inteligentes na blockchain.
+
+2. Suba os nós separadamente com o comando:
 
 ```bash
 docker compose -f compose-besu.yaml up -d
@@ -34,7 +36,7 @@ docker compose -f compose-besu.yaml up -d
 
 ### Configurar o .env da aplicação:
 
-O arquivo .env.example exemplifica a configuração do ambiente da aplicação. 
+O arquivo `.env.example` exemplifica a configuração do ambiente da aplicação. 
 Está pré-definida as portas de cada servidor, basta informar o IP de cada um.
 
 Em um terminal (executar o servidor):
@@ -68,10 +70,16 @@ docker compose -f compose-client.yaml up --build client1
 
 ## Testes da Blockchain
 
-Para testar, primeiro suba os nós validadores:
+1. Para testar, primeiro suba os nós validadores:
 
 ```
 docker compose -f compose-besu.yaml up -d
+```
+
+2. Depois execute os testes com o script:
+
+```
+./scripts/test-blockchain.sh
 ```
 
 ### VaiJuntoTokenBlockchainTest
@@ -89,10 +97,6 @@ Testa:
 - Rejeição de transferências sem saldo suficiente;
 
 - Replicação e consulta do estado do token em outro nó Besu.
-
-```
-
-```
 
 ### PaymentBlockchainTest
 
@@ -117,10 +121,6 @@ Testa:
 - Denúncias entre passageiros e motoristas, com autoria e descrição registradas na blockchain;
 
 - Prevenção de denúncias duplicadas e operações inválidas.
-
-```
-
-```
 
 ## Alterando os contratos
 

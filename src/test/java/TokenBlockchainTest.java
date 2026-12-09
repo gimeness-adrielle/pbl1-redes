@@ -19,8 +19,8 @@ import static org.junit.jupiter.api.Assertions.*;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class VaiJuntoTokenBlockchainTest {
 
-    static final String NODE1 = "http://localhost:8545";
-    static final String NODE2 = "http://localhost:8546";
+    static final String NODE1 = "http://host.docker.internal:8545";
+    static final String NODE2 = "http://host.docker.internal:8546";
     static final long CHAIN_ID = 2026;
 
     // Rede privada: gás de preço zero; limite alto o bastante para o deploy
