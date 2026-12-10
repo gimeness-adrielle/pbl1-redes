@@ -41,8 +41,6 @@ build/
 .DS_Store
 
 ### Blockchain ###
-besu/node*/data/
-besu/genesis.json
+besu/node*/data/caches
+besu/node*/data/database
 blockchain/lib/
-data/*/wallets/
-data/wallets
