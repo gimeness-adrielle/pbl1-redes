@@ -7,13 +7,14 @@ services:
       - .env
     environment:
       SERVER_ID: server-1
+      BESU_RPC_URL: http://besu-node1:8545
     ports:
       - "7071:7071"
       - "7771:8080"
     volumes:
       - ./data/server1:/app/data
     networks:
-      - pbl1-redes_besu_net
+      - vaijunto_besu_net
 
   server2:
     build: .
@@ -23,13 +24,14 @@ services:
       - .env
     environment:
       SERVER_ID: server-2
+      BESU_RPC_URL: http://besu-node2:8546
     ports:
       - "7072:7072"
       - "7772:8080"
     volumes:
       - ./data/server2:/app/data
     networks:
-      - pbl1-redes_besu_net
+      - vaijunto_besu_net
 
   server3:
     build: .
@@ -39,14 +41,15 @@ services:
       - .env
     environment:
       SERVER_ID: server-3
+      BESU_RPC_URL: http://besu-node3:8547
     ports:
       - "7073:7073"
       - "7773:8080"
     volumes:
       - ./data/server3:/app/data
     networks:
-      - pbl1-redes_besu_net
+      - vaijunto_besu_net
 
 networks:
-  pbl1-redes_besu_net:
+  vaijunto_besu_net:
     external: true

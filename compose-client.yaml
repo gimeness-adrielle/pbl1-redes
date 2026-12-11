@@ -9,10 +9,11 @@ services:
     environment:
       SERVER_IP: ${SERVER1_IP}
       SOCKET_PORT: 7071
+      BESU_RPC_URL: http://${SERVER1_IP}:8545
     stdin_open: true
     tty: true
     networks:
-      - pbl1-redes_besu_net
+      - vaijunto_besu_net
 
   client2:
     build: .
@@ -21,8 +22,9 @@ services:
     env_file:
       - .env
     environment:
-      SERVER_IP: ${SERVER1_IP}
-      SOCKET_PORT: 7071
+      SERVER_IP: ${SERVER2_IP}
+      SOCKET_PORT: 7072
+      BESU_RPC_URL: http://${SERVER2_IP}:8546
     stdin_open: true
     tty: true
 
@@ -35,9 +37,10 @@ services:
     environment:
       SERVER_IP: ${SERVER3_IP}
       SOCKET_PORT: 7073
+      BESU_RPC_URL: http://${SERVER3_IP}:8547
     stdin_open: true
     tty: true
 
 networks:
-  pbl1-redes_besu_net:
+  vaijunto_besu_net:
     external: true

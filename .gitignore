@@ -42,4 +42,8 @@ build/
 ### Blockchain ###
 besu/node*/data/caches
 besu/node*/data/database
+besu/node*/data/besu*
+besu/node*/data/DATABASE_METADATA.json
+besu/node*/data/VERSION_METADATA.json
+data/server*/wallets/users/
 blockchain/lib/

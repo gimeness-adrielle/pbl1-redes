@@ -122,6 +122,41 @@ Testa:
 
 - Prevenção de denúncias duplicadas e operações inválidas.
 
+## Rodando em Máquinas Diferentes
+
+Ajuste as portas e endereços IP no `.env` para cada servidor e cliente.
+
+Suba os nós validadores da blockchain com o comando:
+
+```
+./scripts/start-besu-node.sh 1  -> No lugar de 1, use 2 ou 3 para os outros nós.
+```
+
+## Deploy dos Contratos
+
+Reimplante os contratos na blockchain com o comando:
+
+Exporte a senha do `.env`:
+
+```bash
+export $(grep '^COMPANY_WALLET_PASSWORD=' .env | xargs)
+```
+
+Depois, implante os contratos com o comando:
+
+``` bash
+docker run --rm \
+--add-host=host.docker.internal:host-gateway \
+-v "$(pwd -W):/app" \
+-w /app \
+-e COMPANY_WALLET_PASSWORD \
+-e BESU_RPC_URL=http://host.docker.internal:8545 \
+maven:3.9-eclipse-temurin-26 \
+mvn -q -DskipTests compile \
+org.codehaus.mojo:exec-maven-plugin:3.5.0:java \
+-Dexec.mainClass=me.gimenez.server.blockchain.utils.ContractDeploy
+```
+
 ## Alterando os contratos
 
 > Os wrappers Java (`src/main/java/server/blockchain/contracts`) já estão versionados. Quem só executa o sistema não precisa fazer nada disso.

@@ -34,7 +34,11 @@ public class AuditService {
                     .withZone(ZoneId.systemDefault());
 
     public AuditService() {
-        String rpc = "http://node1:8545";
+        String rpc = System.getenv("BESU_RPC_URL");
+
+        if (rpc == null || rpc.isBlank()) {
+            throw new IllegalStateException("BESU_RPC_URL não configurada.");
+        }
 
         String paymentAddress = System.getenv("PAYMENT_CONTRACT_ADDRESS");
         String tokenAddress = System.getenv("TOKEN_CONTRACT_ADDRESS");
