@@ -59,6 +59,7 @@ if [[ "$NODE_ID" != "1" ]]; then
     fi
 
     NODE1_PUBLIC_KEY="$(tr -d '\r\n' < "$ROOT/besu/node1/data/key.pub")"
+    NODE1_PUBLIC_KEY="${NODE1_PUBLIC_KEY#0x}"
     BOOTNODE="enode://${NODE1_PUBLIC_KEY}@${NODE1_IP}:30303"
 fi
 
