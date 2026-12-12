@@ -3,7 +3,6 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 .kotlin
-.env
 
 ### IntelliJ IDEA ###
 .idea
@@ -41,8 +40,10 @@ build/
 .DS_Store
 
 ### Blockchain ###
-besu/node*/data/
-besu/genesis.json
+besu/node*/data/caches
+besu/node*/data/database
+besu/node*/data/besu*
+besu/node*/data/DATABASE_METADATA.json
+besu/node*/data/VERSION_METADATA.json
+data/server*/wallets/users/
 blockchain/lib/
-data/*/wallets/
-data/wallets
